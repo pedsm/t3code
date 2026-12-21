@@ -273,6 +273,7 @@ import {
   CommandPaletteThreadQueryContext,
   useCommandPaletteThreadItems,
 } from "./CommandPaletteThreadItems";
+import { useCommandPaletteFileManagerItem } from "./CommandPaletteFileManagerItem";
 import { useCommandPaletteSettingsItems } from "./CommandPaletteSettingsItems";
 import { useCommandPaletteThemeItems } from "./CommandPaletteThemeItems";
 import {
@@ -968,6 +969,14 @@ function OpenCommandPaletteDialog(props: {
     currentProjectId,
   );
   const currentProjectCwd = currentProject?.workspaceRoot ?? null;
+  const fileManagerItem = useCommandPaletteFileManagerItem(
+    activeCopyThreadOrDraft
+      ? {
+          environmentId: activeCopyThreadOrDraft.environmentId,
+          cwd: activeCopyThreadOrDraft.worktreePath ?? activeCopyProject?.workspaceRoot ?? null,
+        }
+      : { environmentId: currentProject?.environmentId ?? null, cwd: currentProjectCwd },
+  );
   const currentThreadActionItems = useCommandPaletteThreadActions({
     threadRef: activeThread ? scopeThreadRef(activeThread.environmentId, activeThread.id) : null,
     projectCwd: currentProjectCwd,
@@ -1933,6 +1942,8 @@ function OpenCommandPaletteDialog(props: {
       openChildSearch("files", { query, linkedThreadSearch });
     },
   });
+
+  if (fileManagerItem) actionItems.push(fileManagerItem);
 
   actionItems.push({
     kind: "action",
